@@ -1,0 +1,12 @@
+{
+  "products": [
+    { "id": 101, "name": "Dell Laptop",      "type": "Electronics", "price": 55000, "extra": "24 months warranty", "icon": "💻" },
+    { "id": 102, "name": "Samsung Phone",    "type": "Electronics", "price": 18000, "extra": "12 months warranty", "icon": "📱" },
+    { "id": 103, "name": "HD Webcam",        "type": "Electronics", "price":  2500, "extra": "6 months warranty",  "icon": "📷" },
+    { "id": 201, "name": "SRM T-Shirt",      "type": "Clothing",    "price":   499, "extra": "Size: L",            "icon": "👕" },
+    { "id": 202, "name": "Blue Jeans",       "type": "Clothing",    "price":  1299, "extra": "Size: M",            "icon": "👖" },
+    { "id": 203, "name": "Cotton Hoodie",    "type": "Clothing",    "price":  1799, "extra": "Size: XL",           "icon": "🧥" },
+    { "id": 104, "name": "Wireless Earbuds", "type": "Electronics", "price":  3499, "extra": "6 months warranty",  "icon": "🎧" },
+    { "id": 204, "name": "Track Pants",      "type": "Clothing",    "price":   899, "extra": "Size: L",            "icon": "👗" }
+  ]
+}
