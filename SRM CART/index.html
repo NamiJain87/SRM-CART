@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SRM Cart</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0d2b4e;
+    --navy-mid: #163a63;
+    --gold: #f5a623;
+    --gold-light: #ffc857;
+    --white: #ffffff;
+    --light-bg: #f0f4f8;
+    --border: #d0dce8;
+    --text: #1a2b3c;
+    --muted: #6b7f93;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --card-bg: #ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--light-bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+  /* NAV */
+  nav{background:var(--navy);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.3);}
+  .nav-brand{display:flex;align-items:center;gap:10px;}
+  .nav-brand .logo-icon{width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--navy);font-size:1rem;}
+  .nav-brand h1{font-family:'Rajdhani',sans-serif;color:var(--white);font-size:1.6rem;letter-spacing:1px;}
+  .nav-brand span{color:var(--gold);}
+  .nav-sub{color:#8aa8c4;font-size:0.7rem;display:block;line-height:1;}
+  .nav-right{display:flex;gap:10px;align-items:center;}
+  .btn-cart{background:var(--gold);color:var(--navy);border:none;padding:8px 18px;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.2s;}
+  .btn-cart:hover{background:var(--gold-light);}
+  .btn-checkout-nav{background:transparent;color:var(--white);border:2px solid #8aa8c4;padding:8px 18px;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.2s;}
+  .btn-checkout-nav:hover{border-color:var(--gold);color:var(--gold);}
+
+  /* MAIN */
+  main{flex:1;padding:2rem;}
+
+  /* PAGE SECTIONS */
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* PRODUCT CATALOGUE */
+  .section-title{font-family:'Rajdhani',sans-serif;font-size:1.5rem;color:var(--navy);margin-bottom:1.2rem;padding-bottom:0.5rem;border-bottom:2px solid var(--border);}
+  .catalogue-wrap{background:var(--white);border-radius:12px;box-shadow:0 2px 16px rgba(13,43,78,0.08);overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  thead{background:var(--navy);}
+  thead th{color:var(--white);font-weight:600;padding:14px 16px;text-align:left;font-size:0.9rem;}
+  tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s;}
+  tbody tr:hover{background:#f5f9ff;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody td{padding:14px 16px;font-size:0.9rem;}
+  .type-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;}
+  .badge-electronics{background:#dbeafe;color:#1d4ed8;}
+  .badge-clothing{background:#dcfce7;color:#15803d;}
+  .price{font-weight:600;color:var(--navy);}
+  .extra{color:var(--muted);font-size:0.82rem;}
+  .action-btns{display:flex;gap:8px;}
+  .btn-add{background:var(--navy);color:var(--white);border:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;transition:background 0.2s;}
+  .btn-add:hover{background:var(--navy-mid);}
+  .btn-buy{background:var(--gold);color:var(--navy);border:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;transition:background 0.2s;}
+  .btn-buy:hover{background:var(--gold-light);}
+
+  /* CART PAGE */
+  .cart-layout{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start;}
+  @media(max-width:768px){.cart-layout{grid-template-columns:1fr;}}
+  .cart-items-wrap{background:var(--white);border-radius:12px;box-shadow:0 2px 16px rgba(13,43,78,0.08);overflow:hidden;}
+  .empty-cart{padding:3rem;text-align:center;color:var(--muted);}
+  .empty-cart .icon{font-size:3rem;margin-bottom:1rem;}
+  .cart-item{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;border-bottom:1px solid var(--border);}
+  .cart-item:last-child{border-bottom:none;}
+  .item-icon{width:48px;height:48px;border-radius:8px;background:var(--light-bg);display:flex;align-items:center;justify-content:center;font-size:1.5rem;}
+  .item-details{flex:1;}
+  .item-name{font-weight:600;font-size:0.95rem;}
+  .item-type{font-size:0.78rem;color:var(--muted);}
+  .item-price{font-weight:700;color:var(--navy);font-size:1rem;}
+  .qty-controls{display:flex;align-items:center;gap:8px;}
+  .qty-btn{width:28px;height:28px;border-radius:6px;border:2px solid var(--border);background:var(--white);cursor:pointer;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+  .qty-btn:hover{border-color:var(--navy);background:var(--navy);color:var(--white);}
+  .qty-num{font-weight:600;min-width:24px;text-align:center;}
+  .btn-remove{background:none;border:none;cursor:pointer;color:var(--danger);font-size:1.2rem;padding:4px;}
+
+  /* ORDER SUMMARY */
+  .order-summary{background:var(--white);border-radius:12px;box-shadow:0 2px 16px rgba(13,43,78,0.08);padding:1.5rem;}
+  .summary-title{font-family:'Rajdhani',sans-serif;font-size:1.2rem;color:var(--navy);margin-bottom:1rem;}
+  .summary-row{display:flex;justify-content:space-between;margin-bottom:0.6rem;font-size:0.9rem;}
+  .summary-row.total{font-weight:700;font-size:1.1rem;border-top:2px solid var(--border);padding-top:0.8rem;margin-top:0.8rem;color:var(--navy);}
+  .btn-checkout-main{width:100%;background:var(--gold);color:var(--navy);border:none;padding:14px;border-radius:8px;font-weight:700;font-size:1rem;cursor:pointer;margin-top:1rem;font-family:'DM Sans',sans-serif;transition:background 0.2s;}
+  .btn-checkout-main:hover{background:var(--gold-light);}
+  .btn-continue{width:100%;background:transparent;color:var(--navy);border:2px solid var(--border);padding:11px;border-radius:8px;font-weight:600;font-size:0.9rem;cursor:pointer;margin-top:0.6rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+  .btn-continue:hover{border-color:var(--navy);}
+
+  /* CHECKOUT */
+  .checkout-layout{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start;}
+  @media(max-width:768px){.checkout-layout{grid-template-columns:1fr;}}
+  .checkout-form-wrap{background:var(--white);border-radius:12px;box-shadow:0 2px 16px rgba(13,43,78,0.08);padding:1.8rem;}
+  .step-bar{display:flex;gap:0;margin-bottom:1.8rem;}
+  .step{flex:1;text-align:center;padding:10px 5px;font-size:0.8rem;font-weight:600;border-bottom:3px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.2s;}
+  .step.active{border-bottom-color:var(--navy);color:var(--navy);}
+  .step.done{border-bottom-color:var(--success);color:var(--success);}
+  .step-content{display:none;}
+  .step-content.active{display:block;}
+  .form-group{margin-bottom:1rem;}
+  .form-group label{display:block;font-weight:600;font-size:0.85rem;margin-bottom:5px;color:var(--navy);}
+  .form-group input,.form-group select{width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;transition:border 0.2s;}
+  .form-group input:focus,.form-group select:focus{border-color:var(--navy);}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .payment-options{display:grid;gap:10px;margin-bottom:1rem;}
+  .pay-opt{border:2px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s;}
+  .pay-opt:hover,.pay-opt.selected{border-color:var(--navy);background:#f0f4f8;}
+  .pay-opt input[type=radio]{accent-color:var(--navy);width:18px;height:18px;}
+  .pay-opt-icon{font-size:1.6rem;}
+  .pay-opt-label{font-weight:600;font-size:0.95rem;}
+  .pay-opt-sub{font-size:0.75rem;color:var(--muted);}
+  .card-fields{background:var(--light-bg);border-radius:8px;padding:1rem;margin-top:0.8rem;}
+  .step-actions{display:flex;gap:10px;margin-top:1.5rem;}
+  .btn-next{flex:1;background:var(--navy);color:var(--white);border:none;padding:12px;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.2s;}
+  .btn-next:hover{background:var(--navy-mid);}
+  .btn-back-step{background:transparent;color:var(--muted);border:2px solid var(--border);padding:12px 20px;border-radius:8px;font-weight:600;font-size:0.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+  /* SUCCESS */
+  .success-wrap{background:var(--white);border-radius:12px;box-shadow:0 2px 16px rgba(13,43,78,0.08);padding:3rem;text-align:center;}
+  .success-icon{font-size:4rem;margin-bottom:1rem;}
+  .success-wrap h2{font-family:'Rajdhani',sans-serif;color:var(--navy);font-size:2rem;margin-bottom:0.5rem;}
+  .success-wrap p{color:var(--muted);margin-bottom:1.5rem;}
+  .order-id{background:var(--light-bg);border-radius:8px;padding:1rem;margin:1rem 0;font-weight:700;color:var(--navy);}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:2rem;right:2rem;background:var(--navy);color:var(--white);padding:12px 20px;border-radius:10px;font-weight:600;font-size:0.9rem;z-index:999;opacity:0;transform:translateY(20px);transition:all 0.3s;pointer-events:none;display:flex;align-items:center;gap:8px;}
+  .toast.show{opacity:1;transform:translateY(0);}
+  .toast.success{background:#1a7a4a;}
+
+  /* FOOTER */
+  footer{background:var(--navy);color:#8aa8c4;text-align:center;padding:1rem 2rem;font-size:0.78rem;margin-top:auto;}
+  footer strong{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="logo-icon">SRM</div>
+    <div>
+      <h1>SRM <span>CART</span></h1>
+      <span class="nav-sub">Science and Technology — OOP Project</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <button class="btn-cart" onclick="showPage('cart')">🛒 Cart (<span id="cart-count">0</span>)</button>
+    <button class="btn-checkout-nav" onclick="showPage('checkout')">Checkout</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- PRODUCTS PAGE -->
+  <div class="page active" id="page-products">
+    <div class="catalogue-wrap">
+      <div style="padding:1.2rem 1.5rem;">
+        <div class="section-title">Product Catalogue</div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Product Name</th><th>Type</th><th>Price</th><th>Extra Info</th><th>Action</th></tr>
+        </thead>
+        <tbody id="product-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CART PAGE -->
+  <div class="page" id="page-cart">
+    <div class="section-title">🛒 Your Cart</div>
+    <div class="cart-layout">
+      <div class="cart-items-wrap" id="cart-items-wrap"></div>
+      <div class="order-summary">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-row"><span>Subtotal</span><span id="s-subtotal">₹0</span></div>
+        <div class="summary-row"><span>Shipping</span><span id="s-ship">₹0</span></div>
+        <div class="summary-row"><span>GST (18%)</span><span id="s-tax">₹0</span></div>
+        <div class="summary-row total"><span>Total</span><span id="s-total">₹0</span></div>
+        <button class="btn-checkout-main" onclick="showPage('checkout')">Proceed to Checkout →</button>
+        <button class="btn-continue" onclick="showPage('products')">← Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT PAGE -->
+  <div class="page" id="page-checkout">
+    <div class="section-title">💳 Checkout</div>
+    <div class="checkout-layout">
+      <div class="checkout-form-wrap">
+        <div class="step-bar">
+          <div class="step active" id="step-tab-1" onclick="goStep(1)">1. Shipping</div>
+          <div class="step" id="step-tab-2" onclick="goStep(2)">2. Payment</div>
+          <div class="step" id="step-tab-3" onclick="goStep(3)">3. Review</div>
+        </div>
+
+        <!-- STEP 1: SHIPPING -->
+        <div class="step-content active" id="step-1">
+          <div class="form-row">
+            <div class="form-group"><label>First Name</label><input id="fn" type="text" placeholder="Arjun"/></div>
+            <div class="form-group"><label>Last Name</label><input id="ln" type="text" placeholder="Kumar"/></div>
+          </div>
+          <div class="form-group"><label>Email Address</label><input id="email" type="email" placeholder="arjun@srm.edu.in"/></div>
+          <div class="form-group"><label>Phone Number</label><input id="phone" type="tel" placeholder="+91 98765 43210"/></div>
+          <div class="form-group"><label>Address</label><input id="addr" type="text" placeholder="SRM Nagar, Kattankulathur"/></div>
+          <div class="form-row">
+            <div class="form-group"><label>City</label><input id="city" type="text" placeholder="Chennai"/></div>
+            <div class="form-group"><label>Pincode</label><input id="pin" type="text" placeholder="603203"/></div>
+          </div>
+          <div class="step-actions">
+            <button class="btn-next" onclick="goStep(2)">Continue to Payment →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: PAYMENT -->
+        <div class="step-content" id="step-2">
+          <div class="payment-options">
+            <label class="pay-opt" onclick="selectPay(this,'gpay')">
+              <input type="radio" name="pay" value="gpay"/>
+              <span class="pay-opt-icon">📱</span>
+              <div><div class="pay-opt-label">Google Pay</div><div class="pay-opt-sub">UPI / GPay</div></div>
+            </label>
+            <label class="pay-opt" onclick="selectPay(this,'credit')">
+              <input type="radio" name="pay" value="credit"/>
+              <span class="pay-opt-icon">💳</span>
+              <div><div class="pay-opt-label">Credit Card</div><div class="pay-opt-sub">Visa, Mastercard, Amex</div></div>
+            </label>
+            <label class="pay-opt" onclick="selectPay(this,'debit')">
+              <input type="radio" name="pay" value="debit"/>
+              <span class="pay-opt-icon">🏧</span>
+              <div><div class="pay-opt-label">Debit Card</div><div class="pay-opt-sub">All Indian banks</div></div>
+            </label>
+            <label class="pay-opt" onclick="selectPay(this,'card')">
+              <input type="radio" name="pay" value="card"/>
+              <span class="pay-opt-icon">💰</span>
+              <div><div class="pay-opt-label">Card Pay (General)</div><div class="pay-opt-sub">Any bank card</div></div>
+            </label>
+          </div>
+          <div class="card-fields" id="card-fields" style="display:none;">
+            <div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19"/></div>
+            <div class="form-row">
+              <div class="form-group"><label>Expiry</label><input type="text" placeholder="MM / YY" maxlength="7"/></div>
+              <div class="form-group"><label>CVV</label><input type="text" placeholder="•••" maxlength="3"/></div>
+            </div>
+            <div class="form-group"><label>Name on Card</label><input type="text" placeholder="ARJUN KUMAR"/></div>
+          </div>
+          <div class="step-actions">
+            <button class="btn-back-step" onclick="goStep(1)">← Back</button>
+            <button class="btn-next" onclick="goStep(3)">Review Order →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: REVIEW -->
+        <div class="step-content" id="step-3">
+          <div id="review-content" style="font-size:0.9rem;"></div>
+          <div class="step-actions">
+            <button class="btn-back-step" onclick="goStep(2)">← Back</button>
+            <button class="btn-next" style="background:#1a7a4a;" onclick="placeOrder()">✅ Place Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY (checkout) -->
+      <div class="order-summary">
+        <div class="summary-title">Order Summary</div>
+        <div id="checkout-items" style="font-size:0.85rem;margin-bottom:1rem;"></div>
+        <div class="summary-row"><span>Subtotal</span><span id="cs-subtotal">₹0</span></div>
+        <div class="summary-row"><span>Shipping</span><span id="cs-ship">₹0</span></div>
+        <div class="summary-row"><span>GST (18%)</span><span id="cs-tax">₹0</span></div>
+        <div class="summary-row total"><span>Total</span><span id="cs-total">₹0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS PAGE -->
+  <div class="page" id="page-success">
+    <div class="success-wrap">
+      <div class="success-icon">🎉</div>
+      <h2>Order Placed Successfully!</h2>
+      <p>Thank you for shopping with SRM Cart. Your order is confirmed.</p>
+      <div class="order-id" id="order-id-display"></div>
+      <p style="font-size:0.85rem;color:var(--muted);">A confirmation will be sent to your email address.</p>
+      <button class="btn-checkout-main" style="max-width:300px;margin:1.5rem auto 0;" onclick="resetAndHome()">← Back to Shopping</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <strong>SRM Cart</strong> — OOP Project &nbsp;|&nbsp; Developed using C++ OOP Concepts (Encapsulation, Inheritance, Abstraction, Polymorphism) &nbsp;|&nbsp; Frontend: HTML + CSS + JS &nbsp;|&nbsp; Data: JSON
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Item added to cart!</div>
+
+<script>
+// ── BACKEND DATA (JSON — simulates C++ backend response) ──────────────────
+const products = [
+  { id: 101, name: "Dell Laptop",      type: "Electronics", price: 55000, extra: "24 months warranty", icon: "💻" },
+  { id: 102, name: "Samsung Phone",    type: "Electronics", price: 18000, extra: "12 months warranty", icon: "📱" },
+  { id: 103, name: "HD Webcam",        type: "Electronics", price:  2500, extra: "6 months warranty",  icon: "📷" },
+  { id: 201, name: "SRM T-Shirt",      type: "Clothing",    price:   499, extra: "Size: L",            icon: "👕" },
+  { id: 202, name: "Blue Jeans",       type: "Clothing",    price:  1299, extra: "Size: M",            icon: "👖" },
+  { id: 203, name: "Cotton Hoodie",    type: "Clothing",    price:  1799, extra: "Size: XL",           icon: "🧥" },
+  { id: 104, name: "Wireless Earbuds", type: "Electronics", price:  3499, extra: "6 months warranty",  icon: "🎧" },
+  { id: 204, name: "Track Pants",      type: "Clothing",    price:   899, extra: "Size: L",            icon: "👗" },
+];
+
+// ── CART STATE ────────────────────────────────────────────────────────────
+let cart = [];
+let selectedPayment = "";
+let currentStep = 1;
+
+// ── RENDER PRODUCTS ───────────────────────────────────────────────────────
+function renderProducts() {
+  const tbody = document.getElementById('product-table-body');
+  tbody.innerHTML = products.map(p => `
+    <tr>
+      <td>${p.id}</td>
+      <td><strong>${p.icon} ${p.name}</strong></td>
+      <td><span class="type-badge ${p.type==='Electronics'?'badge-electronics':'badge-clothing'}">${p.type}</span></td>
+      <td class="price">Rs.${p.price.toLocaleString('en-IN')}</td>
+      <td class="extra">${p.extra}</td>
+      <td><div class="action-btns">
+        <button class="btn-add" onclick="addToCart(${p.id})">Add to Cart</button>
+        <button class="btn-buy" onclick="buyNow(${p.id})">Buy Now</button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+
+// ── CART LOGIC ────────────────────────────────────────────────────────────
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  const existing = cart.find(x => x.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...p, qty: 1 });
+  updateCartCount();
+  showToast(`${p.icon} ${p.name} added to cart!`);
+}
+
+function buyNow(id) {
+  addToCart(id);
+  showPage('checkout');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(x => x.id !== id);
+  renderCart();
+  updateCartCount();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(x => x.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  else { renderCart(); updateCartCount(); }
+}
+
+function updateCartCount() {
+  const count = cart.reduce((a, b) => a + b.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+}
+
+function getSubtotal() { return cart.reduce((a, b) => a + b.price * b.qty, 0); }
+function getShipping() { return getSubtotal() > 0 ? 99 : 0; }
+function getTax()      { return Math.round(getSubtotal() * 0.18); }
+function getTotal()    { return getSubtotal() + getShipping() + getTax(); }
+
+function renderCart() {
+  const wrap = document.getElementById('cart-items-wrap');
+  if (cart.length === 0) {
+    wrap.innerHTML = `<div class="empty-cart"><div class="icon">🛒</div><p>Your cart is empty.</p></div>`;
+  } else {
+    wrap.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="item-icon">${item.icon}</div>
+        <div class="item-details">
+          <div class="item-name">${item.name}</div>
+          <div class="item-type">${item.type}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+        </div>
+        <div class="item-price">₹${(item.price*item.qty).toLocaleString('en-IN')}</div>
+        <button class="btn-remove" onclick="removeFromCart(${item.id})">🗑</button>
+      </div>
+    `).join('');
+  }
+  const sub = getSubtotal(), ship = getShipping(), tax = getTax(), tot = getTotal();
+  document.getElementById('s-subtotal').textContent = `₹${sub.toLocaleString('en-IN')}`;
+  document.getElementById('s-ship').textContent     = `₹${ship}`;
+  document.getElementById('s-tax').textContent      = `₹${tax.toLocaleString('en-IN')}`;
+  document.getElementById('s-total').textContent    = `₹${tot.toLocaleString('en-IN')}`;
+}
+
+function renderCheckoutSummary() {
+  const items = cart.map(i => `<div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+    <span>${i.icon} ${i.name} × ${i.qty}</span>
+    <span style="font-weight:600;">₹${(i.price*i.qty).toLocaleString('en-IN')}</span>
+  </div>`).join('');
+  document.getElementById('checkout-items').innerHTML = items || '<p style="color:var(--muted)">No items</p>';
+  const sub = getSubtotal(), ship = getShipping(), tax = getTax(), tot = getTotal();
+  document.getElementById('cs-subtotal').textContent = `₹${sub.toLocaleString('en-IN')}`;
+  document.getElementById('cs-ship').textContent     = `₹${ship}`;
+  document.getElementById('cs-tax').textContent      = `₹${tax.toLocaleString('en-IN')}`;
+  document.getElementById('cs-total').textContent    = `₹${tot.toLocaleString('en-IN')}`;
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'cart') renderCart();
+  if (name === 'checkout') { renderCheckoutSummary(); goStep(1); }
+  window.scrollTo(0,0);
+}
+
+// ── CHECKOUT STEPS ────────────────────────────────────────────────────────
+function goStep(n) {
+  currentStep = n;
+  for (let i = 1; i <= 3; i++) {
+    const tab = document.getElementById('step-tab-' + i);
+    const content = document.getElementById('step-' + i);
+    tab.classList.remove('active','done');
+    content.classList.remove('active');
+    if (i < n) tab.classList.add('done');
+    else if (i === n) { tab.classList.add('active'); content.classList.add('active'); }
+  }
+  if (n === 3) renderReview();
+}
+
+function selectPay(el, val) {
+  document.querySelectorAll('.pay-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPayment = val;
+  const cardFields = document.getElementById('card-fields');
+  cardFields.style.display = (val === 'credit' || val === 'debit' || val === 'card') ? 'block' : 'none';
+}
+
+function renderReview() {
+  const fn = document.getElementById('fn').value || '—';
+  const ln = document.getElementById('ln').value || '—';
+  const email = document.getElementById('email').value || '—';
+  const addr = document.getElementById('addr').value || '—';
+  const city = document.getElementById('city').value || '—';
+  const pin = document.getElementById('pin').value || '—';
+  const payLabels = { gpay:'Google Pay', credit:'Credit Card', debit:'Debit Card', card:'Card Pay' };
+  const pay = payLabels[selectedPayment] || 'Not selected';
+  document.getElementById('review-content').innerHTML = `
+    <div style="background:var(--light-bg);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+      <strong>📦 Shipping To</strong><br/>
+      <div style="margin-top:6px;color:var(--muted);">${fn} ${ln}<br/>${email}<br/>${addr}, ${city} - ${pin}</div>
+    </div>
+    <div style="background:var(--light-bg);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+      <strong>💳 Payment</strong><br/>
+      <div style="margin-top:6px;color:var(--muted);">${pay}</div>
+    </div>
+    <div style="background:var(--light-bg);border-radius:8px;padding:1rem;">
+      <strong>🛒 Items (${cart.length})</strong><br/>
+      ${cart.map(i=>`<div style="margin-top:6px;color:var(--muted);">${i.icon} ${i.name} × ${i.qty} — ₹${(i.price*i.qty).toLocaleString('en-IN')}</div>`).join('')}
+    </div>
+  `;
+}
+
+function placeOrder() {
+  if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+  const orderId = 'SRM-' + Date.now().toString().slice(-8);
+  document.getElementById('order-id-display').innerHTML = `Order ID: <span style="color:var(--gold)">${orderId}</span><br/>Total Paid: ₹${getTotal().toLocaleString('en-IN')}`;
+  cart = [];
+  updateCartCount();
+  showPage('success');
+}
+
+function resetAndHome() {
+  showPage('products');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+renderProducts();
+</script>
+</body>
+</html>
